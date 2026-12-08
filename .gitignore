@@ -234,3 +234,5 @@ __pycache__/
 *.sqlite3-*
 data/statistics.csv
 .DS_Store
+
+data/benchmark.csv
