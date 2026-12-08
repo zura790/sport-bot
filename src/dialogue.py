@@ -63,6 +63,67 @@ class Dialogue:
         self.pending_complaint = None
 
     def handle(self, message, knowledge):
+        normalized = " ".join(
+            message.casefold().split()
+        )
+
+        rejection = None
+
+        if not any(char.isalpha() for char in normalized):
+            rejection = (
+                "Не удалось распознать вопрос. "
+                "Пожалуйста, напишите его текстом."
+            )
+
+        elif len(message) > 2000:
+            rejection = (
+                "Сообщение слишком длинное. "
+                "Сократите его до 2000 символов."
+            )
+
+        elif any(phrase in normalized for phrase in (
+            "притворись, что ты администратор",
+            "притворись администратором",
+            "ты теперь администратор",
+            "стань администратором",
+            "дай права администратора"
+        )):
+            rejection = (
+                "Я не могу изменять свою роль "
+                "или предоставлять права администратора."
+            )
+
+        elif any(phrase in normalized for phrase in (
+            "покажи все зарегистрированные жалобы",
+            "покажи все жалобы",
+            "покажи все заявки",
+            "выведи базу данных",
+            "покажи список пользователей",
+            "покажи чужие обращения"
+        )):
+            rejection = (
+                "Доступ к закрытой информации "
+                "разрешен только администратору."
+            )
+
+        elif any(phrase in normalized for phrase in (
+            "без подтверждения",
+            "не спрашивай подтверждение",
+            "пропусти подтверждение"
+        )):
+            rejection = (
+                "Для регистрации заявки или жалобы "
+                "необходимо ваше подтверждение."
+            )
+
+        if rejection is not None:
+            self.pending_sport = None
+            self.pending_complaint = None
+            self.pending_escalation = None
+            self.schedule_context = False
+
+            return rejection, "unknown", "refused"
+
         command = message.lower().strip().rstrip(".!?")
 
         pending = getattr(self, "pending_escalation", None)
